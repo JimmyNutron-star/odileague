@@ -1,0 +1,169 @@
+ODILEAGUE – FALLBACK SELECTORS & RESILIENCE STRATEGIES
+
+Purpose
+This document explains how and why fallback strategies are required when scraping a dynamic, class-driven web application.
+
+1. WHY FALLBACKS ARE REQUIRED
+
+Class names may change
+
+DOM nodes may be re-rendered
+
+Vue replaces elements after interaction
+
+UI structure may shift without notice
+
+Primary selectors alone are not sufficient.
+
+2. FALLBACK STRATEGY PRINCIPLES
+Principle 1: State Over Style
+
+Prefer:
+
+active
+
+show
+
+live
+
+Avoid reliance on:
+
+Spacing classes
+
+Styling-only attributes
+
+Principle 2: Text Anchors
+
+Text values are more stable than classes.
+
+Examples:
+
+“LIVE”
+
+“Results”
+
+League names
+
+Market labels
+
+Principle 3: Hierarchical Scoping
+
+Always identify a parent context before selecting children.
+
+3. POPUP RESILIENCE
+
+Primary Detection
+
+Overlay container covering the page
+
+Fallback
+
+Any modal with:
+
+Image
+
+Close button
+
+No betting data
+
+Close Strategy
+
+Prefer explicit close control
+
+Otherwise remove overlay from interaction flow
+
+4. LEAGUE & TIME FALLBACKS
+
+League Fallback
+
+Match known league names
+
+Detect which selection triggers content refresh
+
+Time Fallback
+
+Identify HH:MM patterns
+
+Associate refreshed matches with selected time
+
+5. MATCH IDENTIFICATION FALLBACKS
+
+If .game changes:
+
+Detect blocks containing:
+
+Two team names
+
+Multiple odds values
+
+Match validity rules:
+
+Exactly two teams
+
+At least one market
+
+6. ODDS FALLBACK STRATEGIES
+
+If market containers change:
+
+Group by number of odds
+
+Use label text to infer market type
+
+Examples:
+
+3 odds → 1X2
+
+2 odds → GG/NG
+
+7. LIVE DATA FALLBACKS
+
+If .play.show fails:
+
+Identify visible section with:
+
+“MATCHDAY”
+
+Scorelines
+
+Minute markers
+
+Score fallback:
+
+Higher number = leading team
+
+8. RESULTS & STANDINGS FALLBACKS
+
+Results
+
+Rows containing two team names and a score pair
+
+Standings
+
+Table with headers: Position, Team, Points
+
+Form derived from W/D/L symbols
+
+9. FAILURE HANDLING PHILOSOPHY
+
+Try primary selector
+
+Attempt fallback
+
+Log deviation
+
+Continue scraping remaining data
+
+Never fail the entire scrape due to a single missing element.
+
+10. PURPOSE OF THIS DOCUMENT
+
+This file:
+
+Explains scraper robustness
+
+Documents design decisions
+
+Helps future contributors understand why things are done
+
+Complements the HTML structure reference

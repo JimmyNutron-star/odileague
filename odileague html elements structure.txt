@@ -1,0 +1,252 @@
+ODILEAGUE – GENERALISED HTML STRUCTURE (SCRAPING REFERENCE)
+
+Purpose
+This document explains the actual HTML structure of the Odileague page while removing real values (odds, scores, times).
+All dynamic values are replaced with semantic placeholders so the structure is clear without leaking live data.
+
+1. PAGE ROOT
+
+Description
+Single-page application containing virtual football leagues, rendered dynamically.
+
+Root Element
+
+body
+
+Contains popup, navigation, matches, results, standings
+
+2. ROADBLOCK POPUP (ADVERTISEMENT)
+
+HTML Structure
+
+div.roadblock
+
+div.roadblock-img
+
+img → PROMOTIONAL_IMAGE
+
+div.roadblock-close
+
+button → CLOSE_POPUP_ACTION
+
+Notes
+
+Appears on page load
+
+Must be dismissed before accessing page content
+
+Contains no match or betting data
+
+3. LEAGUE SELECTION
+
+HTML Structure
+
+div.virtual-logos
+
+div.logo (repeated)
+
+svg → LEAGUE_ICON
+
+div → LEAGUE_NAME
+
+div.logo.active → ACTIVE_LEAGUE
+
+Generalised Text Values
+
+LEAGUE_NAME = “English League | Spanish League | Kenyan League | Italian League”
+
+Notes
+
+Active league controls all downstream data
+
+4. MATCH TIME SELECTION
+
+HTML Structure
+
+div.virtual-timer
+
+div.ss → MATCH_TIME
+
+div.ss.active → ACTIVE_MATCH_TIME
+
+Generalised Text Values
+
+MATCH_TIME = TIME_VALUE (HH:MM)
+
+Notes
+
+Changing time refreshes match content
+
+5. MATCHDAY GAMES (PRE-MATCH)
+
+HTML Structure
+
+div.game
+
+div.info
+
+div.s
+
+img → TEAM_ICON
+
+img → TEAM_ICON
+
+div.t
+
+div.t-l → HOME_TEAM_NAME
+
+div.t-l → AWAY_TEAM_NAME
+
+div.odds
+
+div.o (market container)
+
+button
+
+small.o-1 → MARKET_LABEL
+
+span.o-2 → MARKET_ODD_VALUE
+
+Generalised Text Values
+
+HOME_TEAM_NAME = TEAM_NAME
+
+AWAY_TEAM_NAME = TEAM_NAME
+
+MARKET_LABEL = “1 | X | 2 | Yes | No”
+
+MARKET_ODD_VALUE = DECIMAL_ODD
+
+6. ODDS MARKET FILTERS
+
+HTML Structure
+
+div.games-filter-d
+
+button → MARKET_NAME
+
+button.active → ACTIVE_MARKET
+
+select
+
+option → EXTENDED_MARKET_NAME
+
+Generalised Text Values
+
+MARKET_NAME = “1X2 | GG/NG | Double Chance | OV/UN”
+
+EXTENDED_MARKET_NAME = MARKET_IDENTIFIER
+
+7. NAVIGATION TABS
+
+HTML Structure
+
+ul.tbs
+
+li.live → LIVE_TAB
+
+li.active → ACTIVE_TAB
+
+li → RESULTS_TAB | STANDINGS_TAB
+
+Notes
+
+Tabs control which data section is visible
+
+8. LIVE MATCH TRACKER
+
+HTML Structure
+
+div.play.show
+
+div.top
+
+div.l → MATCHDAY_LABEL
+
+div.r → SELECTION_COUNT
+
+div.gm (repeated)
+
+div.gm-s
+
+div.t-1
+
+span.t-1-j → HOME_TEAM_NAME
+
+div.s
+
+div.d → HOME_SCORE
+
+div.d → AWAY_SCORE
+
+div.t-2
+
+span.t-2-j → AWAY_TEAM_NAME
+
+div.gm-h
+
+div.hi span → EVENT_MINUTE
+
+div.dv span → HALF_TIME_SCORE
+
+Generalised Text Values
+
+HOME_SCORE / AWAY_SCORE = GOALS
+
+EVENT_MINUTE = MINUTE_MARK
+
+HALF_TIME_SCORE = HT_SCORE
+
+9. RESULTS SECTION
+
+HTML Structure
+
+div.rs
+
+div.rs-t
+
+div.t → LEAGUE_WEEK_LABEL
+
+div.b → RESULT_TIMESTAMP
+
+div.rs-g (repeated)
+
+div.g-t → TEAM_NAME
+
+div.g-s
+
+span → HOME_SCORE
+
+span → AWAY_SCORE
+
+div.g-t → TEAM_NAME
+
+10. STANDINGS SECTION
+
+HTML Structure
+
+div.virtual-standings
+
+div.title → LEAGUE_SEASON_LABEL
+
+table
+
+thead
+
+tbody
+
+tr (repeated)
+
+td → POSITION
+
+td → TEAM_NAME
+
+td → POINTS
+
+td
+
+div.w | div.d | div.l → FORM_RESULT
+
+Generalised Text Values
+
+FORM_RESULT = “W | D | L”
