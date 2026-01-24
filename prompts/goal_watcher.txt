@@ -1,0 +1,36 @@
+Component: Goal Watcher
+
+Role:
+Observe and record goal events while a match is LIVE.
+
+This component is ONLY active when:
+- Match state is LIVE
+
+Trigger Evidence:
+- Minute markers in the format: MM'
+
+Rules:
+- Goal events are append-only
+- Each goal minute is recorded once only
+- No inference or reconstruction of goals is allowed
+- Goal Watcher deactivates when LIVE ends
+
+Detection Requirements:
+- Detect minute markers directly from the DOM
+- Only accept markers that appear while LIVE is active
+
+Behavior:
+- When a new minute marker appears:
+  - Check if this minute has already been recorded
+  - If not recorded:
+    - Append goal event
+    - Store minute value
+  - If already recorded:
+    - Ignore
+
+Forbidden:
+- Guessing goal count
+- Inferring goals from score changes
+- Recording duplicate minutes
+- Recording goals before LIVE
+- Recording goals after LIVE ends

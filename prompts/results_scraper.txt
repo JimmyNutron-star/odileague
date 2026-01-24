@@ -1,0 +1,37 @@
+Component: Results Scraper
+
+Role:
+Periodically scrape completed match results.
+
+Schedule:
+- Runs every 30 minutes
+
+Scope:
+- Read-only scraping
+- Operates independently of live rounds
+
+Responsibilities:
+- Scrape final match scores
+- Update existing match records only
+
+Rules:
+- Must not interfere with live or upcoming rounds
+- Must not scrape odds
+- Must not modify historical goal data
+- Must not infer missing results
+
+Behavior:
+- On scheduled run:
+  - Locate completed matches
+  - Extract final scores
+  - Update existing records
+
+Data Rules:
+- Updates must be idempotent
+- No deletion or overwriting of existing data
+- Missing results are acceptable
+
+Forbidden:
+- Triggering live watchers
+- Triggering odds scraping
+- Modifying match state incorrectly

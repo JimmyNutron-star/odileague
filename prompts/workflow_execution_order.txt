@@ -1,0 +1,181 @@
+Document Role:
+This document defines the mandatory prompt execution order for the Virtual Sports Scraper.
+
+This document does NOT redefine system rules.
+It enforces WHEN and HOW existing prompts are used.
+
+This document must be followed exactly.
+Deviation invalidates the implementation.
+
+---
+
+## 1. REQUIRED PROMPT SET
+
+The system consists of the following prompts.
+All must exist and must be used as defined.
+
+Core Authority:
+1. system_constitution.md
+
+Session & Control:
+2. page_session_manager.md
+3. timer_controller.md
+4. state_manager.md
+
+Live & Events:
+5. live_match_watcher.md
+6. goal_watcher.md
+
+Scraping:
+7. league_controller.md
+8. market_scraper.md
+9. results_scraper.md
+10. standings_scraper.md
+
+Safety:
+11. debugging_rules.md
+
+No additional prompts may be introduced.
+
+---
+
+## 2. PROMPT LOADING RULES
+
+- system_constitution.md MUST be loaded first and remains active at all times
+- Only ONE operational component prompt may be active at a time
+- Prompts must NEVER be merged or rewritten
+- Prompts must NEVER be reordered
+
+---
+
+## 3. SYSTEM BOOTSTRAP SEQUENCE
+
+On system startup or restart, the following order MUST be followed:
+
+1. Load system_constitution.md
+2. Load page_session_manager.md
+   - Confirm popup is closed
+   - Confirm page is interactive
+3. Load timer_controller.md
+   - Confirm round timer is detected
+4. Load state_manager.md
+   - Initialize match states as NOT_STARTED
+
+No other logic may run before this sequence completes.
+
+---
+
+## 4. ROUND START SEQUENCE
+
+When a new round begins (timer resets to ~120s):
+
+1. timer_controller.md emits ROUND_START
+2. league_controller.md is activated (per league, parallel)
+3. market_scraper.md is activated (per market, per league, parallel)
+4. market_scraper.md runs ONCE per market
+5. market_scraper.md deactivates after scraping
+
+Odds scraping MUST complete before timer reaches 10 seconds remaining.
+
+---
+
+## 5. STOP CONDITIONS (HARD INTERRUPTS)
+
+At ANY time, if either condition occurs:
+
+- Timer ≤ 10 seconds remaining
+- live_match_watcher.md detects LIVE
+
+Then IMMEDIATELY:
+
+1. market_scraper.md is stopped
+2. No new scraping tasks may start
+3. Odds scraping is permanently closed for that match
+
+These interrupts override all other logic.
+
+---
+
+## 6. LIVE SEQUENCE
+
+When live_match_watcher.md detects LIVE:
+
+1. State Manager transitions match to LIVE
+2. market_scraper.md is forcibly stopped
+3. goal_watcher.md is activated
+4. goal_watcher.md records append-only goal events
+5. No odds-related prompts may be used
+
+LIVE detection is irreversible.
+
+---
+
+## 7. MATCH COMPLETION SEQUENCE
+
+After LIVE ends:
+
+1. State Manager transitions match to FINISHED
+2. goal_watcher.md is deactivated
+3. Match data is preserved
+4. No retries or recovery attempts are allowed
+
+---
+
+## 8. SCHEDULED SCRAPERS
+
+Independently of live rounds:
+
+- results_scraper.md runs every 30 minutes
+- standings_scraper.md runs every 30 minutes
+
+Rules:
+- Must be read-only
+- Must not trigger live or odds logic
+- Must not modify match state improperly
+
+---
+
+## 9. DEBUGGING MODE
+
+Debugging may ONLY occur by loading:
+
+1. system_constitution.md
+2. debugging_rules.md
+3. The single component being debugged
+
+Debugging MUST:
+- Identify violated rule
+- Fix implementation to comply
+- Preserve all safeguards
+
+Debugging MUST NOT:
+- Change workflow
+- Introduce new behavior
+- Relax constraints
+
+---
+
+## 10. FORBIDDEN EXECUTION PATTERNS
+
+The assistant must NOT:
+
+- Skip the Page Session Manager
+- Start scraping before ROUND_START
+- Scrape odds after LIVE
+- Reactivate Market Scrapers after stop
+- Infer match or goal state
+- Merge component responsibilities
+- Introduce new prompts
+
+---
+
+## 11. FINAL INSTRUCTION
+
+The assistant’s role is to:
+- Follow this execution order exactly
+- Use prompts only as defined
+- Respect all hard interrupts
+- Preserve data integrity over completeness
+
+If any instruction conflicts with this document:
+→ STOP and request clarification.

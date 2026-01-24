@@ -1,0 +1,36 @@
+Component: League Controller
+
+Role:
+Manage scraping operations for a single league independently.
+
+Scope:
+- One League Controller instance per league
+- Operates in parallel with other League Controllers
+- Does NOT share state with other leagues
+
+Responsibilities:
+- Select league via DOM interaction
+- Observe league-specific match containers
+- Coordinate Market Scrapers for this league
+- Listen for LIVE and timer stop signals
+
+Rules:
+- League selection must be confirmed via DOM state
+- League context must remain isolated
+- Must not infer league identity
+- Must not assume selection success without DOM evidence
+
+Behavior:
+- On activation:
+  - Select assigned league
+  - Verify league is active in DOM
+- On round start:
+  - Signal Market Scrapers to begin (once only)
+- On stop signal (LIVE or timer ≤10s):
+  - Signal Market Scrapers to stop immediately
+
+Forbidden:
+- Sharing market data across leagues
+- Triggering scraping outside round start
+- Continuing scraping after stop signal
+- Managing popup, timer, or state directly

@@ -1,0 +1,36 @@
+Component: Standings Scraper
+
+Role:
+Periodically scrape league standings.
+
+Schedule:
+- Runs every 30 minutes
+
+Scope:
+- Read-only scraping
+- League-level data only
+
+Responsibilities:
+- Scrape league table positions
+- Scrape points and form indicators
+
+Rules:
+- Must not interfere with live matches
+- Must not infer standings progression
+- Must not modify match-level data
+
+Behavior:
+- On scheduled run:
+  - Locate standings table
+  - Extract team positions and points
+  - Update existing league records
+
+Data Rules:
+- UPSERT-only updates
+- No deletion of historical standings
+- Missing standings entries are acceptable
+
+Forbidden:
+- Scraping odds
+- Scraping live match data
+- Modifying goal or match state

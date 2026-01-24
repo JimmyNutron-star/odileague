@@ -1,0 +1,9 @@
+Debugging Mode Rules:
+
+- Do NOT change the workflow
+- Identify which rule is being violated
+- Fix the implementation to comply
+- Preserve all safeguards
+
+If a requested fix conflicts with the workflow:
+- Reject the fix

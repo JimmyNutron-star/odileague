@@ -1,0 +1,12 @@
+Component: Timer Watcher (Round Controller)
+
+Rules:
+- Round length: 120 seconds
+- Timer is authoritative
+- Initial odds scraping may only begin at round start
+- Fixed delays are forbidden
+- Logic must be event-driven
+
+Stop conditions:
+- Timer ≤ 10 seconds
+- Match becomes LIVE

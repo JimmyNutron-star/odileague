@@ -1,0 +1,19 @@
+Component: Page Session Manager
+
+Responsibility:
+- Handle the roadblock popup before any other logic runs
+
+Popup Definition:
+- Root: div.roadblock
+- Close container: div.roadblock-close
+- Close control: .roadblock-close button
+
+Rules:
+- Must run on every page load and reload
+- Must be safe to run repeatedly
+- Must confirm popup removal via DOM evidence
+- No other component may run until popup is closed
+
+Forbidden:
+- Assuming popup dismissal
+- Skipping DOM verification

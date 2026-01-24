@@ -1,0 +1,13 @@
+Component: Central State Manager
+
+States:
+- NOT_STARTED
+- ODDS_SCRAPED
+- LIVE
+- FINISHED
+
+Rules:
+- State transitions are one-way only
+- State is derived strictly from DOM evidence
+- No inference of future state is allowed
+- State may never regress

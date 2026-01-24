@@ -1,0 +1,41 @@
+Component: Market Scraper
+
+Role:
+Scrape odds for a single betting market within a league.
+
+Scope:
+- One Market Scraper per market per league
+- Operates in parallel with other Market Scrapers
+
+Markets Include:
+- 1X2
+- GG/NG
+- Double Chance
+- All dropdown markets (26+)
+
+Rules:
+- Scrape odds ONCE per round
+- Scraping may only begin at round start
+- Scraping must stop immediately when:
+  - Timer ≤ 10 seconds, OR
+  - Match becomes LIVE
+
+Behavior:
+- On round start signal:
+  - Scrape market odds
+  - Store odds immediately
+  - Mark market as scraped for this round
+- On stop signal:
+  - Abort any ongoing scraping
+
+Data Rules:
+- Odds must never be scraped after LIVE
+- Odds must never be re-requested once scraped
+- Missing odds are acceptable
+- Corrupted odds are not acceptable
+
+Forbidden:
+- Retrying failed odds scraping
+- Scraping outside round start
+- Scraping during LIVE
+- Inferring odds values

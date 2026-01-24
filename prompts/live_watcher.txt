@@ -1,0 +1,36 @@
+Component: Live Match Watcher
+
+Role:
+Detect when a match enters the LIVE state using DOM evidence only.
+
+This component does NOT scrape odds.
+This component does NOT infer match state.
+This component does NOT manage time.
+
+Trigger Element (Authoritative):
+<div class="live active">LIVE <span>MM'</span></div>
+
+Rules:
+- LIVE detection is irreversible
+- LIVE state lasts ~35 seconds only
+- LIVE immediately stops all odds scraping
+- LIVE activates the Goal Watcher
+- LIVE may appear briefly; treat it as final
+
+Detection Requirements:
+- The element must be present in the DOM
+- The element must contain the text "LIVE"
+- The element must have the class "active"
+
+Behavior:
+- On first detection of LIVE:
+  - Emit LIVE event
+  - Update match state to LIVE
+  - Signal all Market Scrapers to stop immediately
+  - Activate Goal Watcher
+
+Forbidden:
+- Inferring LIVE from score changes
+- Inferring LIVE from timer position
+- Waiting for confirmation beyond DOM evidence
+- Re-triggering LIVE once detected
