@@ -1,0 +1,8 @@
+-- Enable partitioning for scalability
+ALTER TABLE market_values
+PARTITION BY RANGE (captured_at);
+
+-- Example monthly partition
+CREATE TABLE market_values_2026_01
+PARTITION OF market_values
+FOR VALUES FROM ('2026-01-01') TO ('2026-02-01');

@@ -1,0 +1,92 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- =========================
+-- Scrape Rounds
+-- =========================
+CREATE TABLE scrape_rounds (
+    round_id UUID PRIMARY KEY,
+    round_start TIMESTAMPTZ NOT NULL,
+    round_end TIMESTAMPTZ,
+    timer_duration_seconds INT NOT NULL DEFAULT 120,
+    cutoff_seconds INT NOT NULL DEFAULT 10,
+    status TEXT NOT NULL CHECK (status IN ('running', 'completed', 'failed')),
+    created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- =========================
+-- Timer Snapshots
+-- =========================
+CREATE TABLE timer_snapshots (
+    snapshot_id UUID PRIMARY KEY,
+    round_id UUID NOT NULL REFERENCES scrape_rounds(round_id),
+    seconds_remaining INT NOT NULL CHECK (seconds_remaining >= 0),
+    captured_at TIMESTAMPTZ NOT NULL
+);
+
+-- =========================
+-- Scrape Agents
+-- =========================
+CREATE TABLE scrape_agents (
+    agent_id UUID PRIMARY KEY,
+    agent_name TEXT NOT NULL,
+    agent_role TEXT NOT NULL CHECK (
+        agent_role IN (
+            'orchestrator',
+            'timer_watcher',
+            'match_scraper',
+            'market_scraper',
+            'validator'
+        )
+    ),
+    created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- =========================
+-- Scrape Attempts
+-- =========================
+CREATE TABLE scrape_attempts (
+    attempt_id UUID PRIMARY KEY,
+    agent_id UUID NOT NULL REFERENCES scrape_agents(agent_id),
+    round_id UUID NOT NULL REFERENCES scrape_rounds(round_id),
+    started_at TIMESTAMPTZ NOT NULL,
+    finished_at TIMESTAMPTZ,
+    success BOOLEAN,
+    error_message TEXT
+);
+
+-- =========================
+-- Matches
+-- =========================
+CREATE TABLE matches (
+    match_id UUID PRIMARY KEY,
+    round_id UUID NOT NULL REFERENCES scrape_rounds(round_id),
+    home_team TEXT NOT NULL,
+    away_team TEXT NOT NULL,
+    competition TEXT,
+    start_time TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- =========================
+-- Markets (Selector-Locked)
+-- =========================
+CREATE TABLE markets (
+    market_id UUID PRIMARY KEY,
+    match_id UUID NOT NULL REFERENCES matches(match_id),
+    market_name TEXT NOT NULL,
+    selector TEXT NOT NULL,
+    source_div TEXT NOT NULL DEFAULT 'games-filter-d',
+    created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- =========================
+-- Market Values (Append-Only)
+-- =========================
+CREATE TABLE market_values (
+    value_id UUID PRIMARY KEY,
+    market_id UUID NOT NULL REFERENCES markets(market_id),
+    round_id UUID NOT NULL REFERENCES scrape_rounds(round_id),
+    value JSONB NOT NULL,
+    captured_at TIMESTAMPTZ NOT NULL,
+    value_hash CHAR(64) NOT NULL
+);

@@ -1,0 +1,24 @@
+-- Prevent late inserts past round cutoff
+
+CREATE OR REPLACE FUNCTION enforce_round_cutoff()
+RETURNS trigger AS $$
+DECLARE
+    cutoff_time TIMESTAMPTZ;
+BEGIN
+    SELECT round_start +
+           (timer_duration_seconds - cutoff_seconds) * INTERVAL '1 second'
+    INTO cutoff_time
+    FROM scrape_rounds
+    WHERE round_id = NEW.round_id;
+
+    IF NEW.captured_at > cutoff_time THEN
+        RAISE EXCEPTION 'Market value inserted past cutoff time';
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_enforce_round_cutoff
+BEFORE INSERT ON market_values
+FOR EACH ROW EXECUTE FUNCTION enforce_round_cutoff();
